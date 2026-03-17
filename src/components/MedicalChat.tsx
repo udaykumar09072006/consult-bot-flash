@@ -2,9 +2,8 @@ import React, { useState, useRef, useEffect } from 'react';
 import { GoogleGenAI } from "@google/genai";
 import { motion, AnimatePresence } from "framer-motion";
 import ReactMarkdown from "react-markdown";
-import { Send } from "lucide-react";
+import { Send, KeyRound } from "lucide-react";
 
-const ai = new GoogleGenAI({ apiKey: "AIzaSyAt6ex_iKIuSGbxZbaJpkCVR5wF8lfPJro" });
 
 const SYSTEM_PROMPT = `You are "MedGPT," a highly specialized clinical AI assistant.
 Your tone is professional, objective, and empathetic.

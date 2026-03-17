@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+// @ts-ignore
 import { GoogleGenAI } from "@google/genai";
 import { motion, AnimatePresence } from "framer-motion";
 import ReactMarkdown from "react-markdown";

@@ -19,6 +19,8 @@ RULES:
 type Message = { role: 'user' | 'ai'; content: string; timestamp: Date };
 
 export default function MedicalChat() {
+  const [apiKey, setApiKey] = useState('');
+  const [aiClient, setAiClient] = useState<GoogleGenAI | null>(null);
   const [messages, setMessages] = useState<Message[]>([
     {
       role: 'ai',
@@ -30,6 +32,11 @@ export default function MedicalChat() {
   const [loading, setLoading] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  const handleApiKeySubmit = () => {
+    if (!apiKey.trim()) return;
+    setAiClient(new GoogleGenAI({ apiKey: apiKey.trim() }));
+  };
 
   useEffect(() => {
     scrollRef.current?.scrollIntoView({ behavior: 'smooth' });

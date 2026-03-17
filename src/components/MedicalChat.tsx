@@ -59,7 +59,7 @@ export default function MedicalChat() {
       const fullPrompt = `${SYSTEM_PROMPT}\n\nConversation History:\n${historyText}\n\nPatient: ${input}\n\nMedGPT:`;
 
       const response = await aiClient!.models.generateContent({
-        model: "gemini-2.0-flash",
+        model: "gemini-3-flash-preview",
         contents: fullPrompt,
       });
 

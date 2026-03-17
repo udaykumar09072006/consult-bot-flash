@@ -1,10 +1,10 @@
 import React, { useState, useRef, useEffect } from 'react';
+// @ts-ignore
 import { GoogleGenAI } from "@google/genai";
 import { motion, AnimatePresence } from "framer-motion";
 import ReactMarkdown from "react-markdown";
-import { Send } from "lucide-react";
+import { Send, KeyRound } from "lucide-react";
 
-const ai = new GoogleGenAI({ apiKey: "AIzaSyAt6ex_iKIuSGbxZbaJpkCVR5wF8lfPJro" });
 
 const SYSTEM_PROMPT = `You are "MedGPT," a highly specialized clinical AI assistant.
 Your tone is professional, objective, and empathetic.
@@ -20,6 +20,8 @@ RULES:
 type Message = { role: 'user' | 'ai'; content: string; timestamp: Date };
 
 export default function MedicalChat() {
+  const [apiKey, setApiKey] = useState('');
+  const [aiClient, setAiClient] = useState<GoogleGenAI | null>(null);
   const [messages, setMessages] = useState<Message[]>([
     {
       role: 'ai',
@@ -31,6 +33,11 @@ export default function MedicalChat() {
   const [loading, setLoading] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  const handleApiKeySubmit = () => {
+    if (!apiKey.trim()) return;
+    setAiClient(new GoogleGenAI({ apiKey: apiKey.trim() }));
+  };
 
   useEffect(() => {
     scrollRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -51,7 +58,7 @@ export default function MedicalChat() {
 
       const fullPrompt = `${SYSTEM_PROMPT}\n\nConversation History:\n${historyText}\n\nPatient: ${input}\n\nMedGPT:`;
 
-      const response = await ai.models.generateContent({
+      const response = await aiClient!.models.generateContent({
         model: "gemini-2.0-flash",
         contents: fullPrompt,
       });
@@ -73,6 +80,55 @@ export default function MedicalChat() {
 
   const formatTime = (date: Date) =>
     date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+  if (!aiClient) {
+    return (
+      <div className="flex flex-col h-screen bg-background text-foreground items-center justify-center">
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="w-full max-w-md px-6"
+        >
+          <div className="bg-card border border-border rounded-lg p-8" style={{ boxShadow: 'var(--shadow-surface)' }}>
+            <div className="flex items-center gap-3 mb-6">
+              <div className="w-2 h-2 rounded-full bg-primary animate-pulse" />
+              <h1 className="text-sm font-semibold tracking-tight uppercase text-foreground">
+                MedGPT <span className="text-muted-foreground font-normal">// Clinical v2.0</span>
+              </h1>
+            </div>
+            <div className="flex items-center gap-2 mb-4">
+              <KeyRound size={16} className="text-muted-foreground" />
+              <span className="text-xs font-mono uppercase tracking-wider text-muted-foreground">Authentication Required</span>
+            </div>
+            <p className="text-sm text-muted-foreground mb-5">
+              Enter your Google Gemini API key to initialize the clinical assistant.
+            </p>
+            <input
+              type="password"
+              value={apiKey}
+              onChange={(e) => setApiKey(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && handleApiKeySubmit()}
+              placeholder="AIza..."
+              className="w-full h-12 px-4 bg-secondary border border-border rounded-lg text-sm text-foreground placeholder:text-muted-foreground focus:outline-none transition-shadow mb-4 font-mono"
+              style={{ boxShadow: 'var(--shadow-surface)' }}
+              onFocus={(e) => (e.target.style.boxShadow = 'var(--shadow-active)')}
+              onBlur={(e) => (e.target.style.boxShadow = 'var(--shadow-surface)')}
+            />
+            <button
+              onClick={handleApiKeySubmit}
+              disabled={!apiKey.trim()}
+              className="w-full h-10 bg-primary text-primary-foreground text-xs font-semibold uppercase tracking-wider rounded-md hover:opacity-90 transition-opacity disabled:opacity-30"
+            >
+              Initialize Session
+            </button>
+            <p className="text-[10px] text-center mt-4 text-muted-foreground font-mono uppercase tracking-[0.15em]">
+              Your key is stored locally and never transmitted to our servers
+            </p>
+          </div>
+        </motion.div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col h-screen bg-background text-foreground">

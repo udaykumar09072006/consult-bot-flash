@@ -1,3 +1,3 @@
-# Welcome to your Lovable project
+# Medical Chat Project
 
 TODO: Document your project here
